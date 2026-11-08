@@ -43,5 +43,8 @@ interface BudgetDao {
 
     @Query("UPDATE income SET amount = 0.0 WHERE id = 1")
     suspend fun resetIncome()
+
+    @Query("UPDATE 'groups' SET name = :newName WHERE id = :id")
+    suspend fun updateGroupName(id: String, newName: String)
 }
 

@@ -118,7 +118,10 @@ fun BudgetApp(factory: BudgetViewModelFactory) {
                 viewModel.deleteItem(itemId)
             },
             onRenameGroup = { newName ->
-                viewModel.updateGroupName(groupId, newName, groupColor)
+                viewModel.updateGroupName(groupId, newName)
+            },
+            onDeleteGroup = {
+                viewModel.deleteGroup(groupId)
             }
         )
         return
@@ -317,7 +320,7 @@ fun CompactIncomeBar(income: Income, displayFreq: Frequency, onIncomeChanged: (D
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("🤑 Income", fontWeight = FontWeight.Medium, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text("\uD83D\uDCB0 Income", fontWeight = FontWeight.Medium, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.width(10.dp))
 
             // Just a simple inline text field (no big white box)
@@ -407,8 +410,8 @@ fun GroupCard(
 
     Card(
         modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(animationSpec = tween(durationMillis = 300)),
+            .fillMaxWidth(),
+
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
@@ -496,31 +499,39 @@ fun BottomSummaryBar(income: Double, expenses: Double, freq: Frequency) {
         shadowElevation = 8.dp,
         color = MaterialTheme.colorScheme.primaryContainer
     ) {
-        Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)) {
+        // Reduced padding from 24.dp/14.dp to 16.dp/6.dp
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Income", fontSize = 14.sp)
-                Text(formatMoney(income), fontSize = 14.sp)
+                // Reduced font size to 12.sp
+                Text("Income", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(formatMoney(income), fontSize = 12.sp, fontWeight = FontWeight.Bold,color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Expenses", fontSize = 14.sp)
-                Text(formatMoney(expenses), fontSize = 14.sp)
+                Text("Expenses", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(formatMoney(expenses), fontSize = 12.sp, fontWeight = FontWeight.Bold,color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
+
+            // Reduced divider padding
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Left over (${freq.label})", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("Left over (${freq.label})", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text(
                     formatMoney(leftOver),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
+                    fontSize = 16.sp, // Slightly smaller than before
                     color = if (leftOver < 0) Color(0xFFD32F2F) else Color(0xFF2E7D32)
                 )
             }

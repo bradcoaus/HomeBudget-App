@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.filled.Delete
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,11 +28,13 @@ fun ExpenseDetailScreen(
     onBack: () -> Unit,
     onSave: (itemId: String, amount: Double, freq: Frequency) -> Unit,
     onAddItem: (String) -> Unit,
-    onDeleteItem: (String) -> Unit,          // NEW
-    onRenameGroup: (String) -> Unit          // NEW
+    onDeleteItem: (String) -> Unit,
+    onRenameGroup: (String) -> Unit,
+    onDeleteGroup: () -> Unit // <-- NEW
 ) {
     var showAddItemDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
+    var showDeleteGroupDialog by remember { mutableStateOf(false) } // <-- NEW
 
     Scaffold(
         topBar = {
@@ -43,13 +45,15 @@ fun ExpenseDetailScreen(
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                // --- ADD THIS BLOCK HERE ---
                 actions = {
                     TextButton(onClick = { showRenameDialog = true }) {
-                        Text("Rename", color = Color.DarkGray)
+                        Text("Rename", color = MaterialTheme.colorScheme.onSurface)
+                    }
+                    // NEW: Delete Category Button
+                    IconButton(onClick = { showDeleteGroupDialog = true }) {
+                        Icon(Icons.Filled.Delete, contentDescription = "Delete Category", tint = Color.Red)
                     }
                 },
-                // ---------------------------
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = group.color.copy(alpha = 0.3f)
                 )
@@ -59,7 +63,8 @@ fun ExpenseDetailScreen(
             FloatingActionButton(
                 onClick = { showAddItemDialog = true },
                 containerColor = group.color,
-                contentColor = Color.White
+                contentColor = Color.White,
+                modifier = Modifier.padding(bottom = 48.dp)
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "Add Item")
             }
@@ -69,10 +74,10 @@ fun ExpenseDetailScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF5F5F5))
+                .background(MaterialTheme.colorScheme.background)
         ) {
             LazyColumn(
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 80.dp), // <-- Added bottom padding
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(group.items) { item ->
@@ -80,14 +85,14 @@ fun ExpenseDetailScreen(
                         item = item,
                         displayFreq = displayFreq,
                         onSave = onSave,
-                        onDelete = { onDeleteItem(item.id) } // <-- Make sure this line is there!
+                        onDelete = { onDeleteItem(item.id) }
                     )
                 }
                 if (group.items.isEmpty()) {
                     item {
                         Text(
                             "No items yet. Tap + to add one!",
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp)
                         )
                     }
@@ -144,6 +149,52 @@ fun ExpenseDetailScreen(
             }
         )
     }
+
+    if (showRenameDialog) {
+        var newName by remember { mutableStateOf(group.name) }
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            title = { Text("Rename Category") },
+            text = {
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    label = { Text("Category Name") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newName.isNotBlank()) {
+                        onRenameGroup(newName)
+                        showRenameDialog = false
+                    }
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    // NEW: Delete Group Confirmation Dialog
+    if (showDeleteGroupDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteGroupDialog = false },
+            title = { Text("Delete Category?") },
+            text = { Text("Are you sure you want to delete '${group.name}' and all its sub-items? This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDeleteGroup()
+                    showDeleteGroupDialog = false
+                    onBack() // Automatically go back to main screen after deleting
+                }) { Text("Delete", color = Color.Red) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteGroupDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -166,7 +217,7 @@ fun ExpenseItemEditor(
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(8.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -209,14 +260,14 @@ fun ExpenseItemEditor(
                         }
                     }
                 }
+
                 IconButton(onClick = onDelete) {
                     Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Filled.Delete,
+                        imageVector = Icons.Filled.Delete,
                         contentDescription = "Delete Item",
                         tint = Color.Red
                     )
                 }
-
             }
 
             if (amountText.toDoubleOrNull() != null && amountText.toDouble() > 0.0 && freq != displayFreq) {
@@ -224,7 +275,7 @@ fun ExpenseItemEditor(
                 Text(
                     "= ${formatMoney((amountText.toDouble()) * freq.timesPerYear / displayFreq.timesPerYear)} / ${displayFreq.label.lowercase()}",
                     fontSize = 12.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

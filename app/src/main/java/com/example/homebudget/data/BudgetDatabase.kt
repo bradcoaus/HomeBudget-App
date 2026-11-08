@@ -46,11 +46,12 @@ abstract class BudgetDatabase : RoomDatabase() {
                 val ent = listOf("Movies" to "movies", "Dinner" to "dinner")
 
                 val groups = listOf(
-                    Triple("home", "Home", 0xFF4DB6AC.toLong()),
-                    Triple("car", "Car", 0xFFFFB74D.toLong()),
-                    Triple("subs", "Subscriptions", 0xFFBA68C8.toLong()),
-                    Triple("holiday", "Holiday", 0xFF64B5F6.toLong()),
-                    Triple("ent", "Entertainment", 0xFFF06292.toLong())
+                    Triple("home", "🏠 Home", 0xFF4DB6AC.toLong()),
+                    Triple("car", "🚗 Car", 0xFFFFB74D.toLong()),
+                    Triple("subs", "📺 Subscriptions", 0xFFBA68C8.toLong()),
+                    Triple("holiday", "✈️ Holiday", 0xFF64B5F6.toLong()),
+                    Triple("ent", "🍿 Entertainment", 0xFFF06292.toLong()),
+                    Triple("misc", "📦 Miscellaneous", 0xFFA1887F.toLong()),
                 )
                 groups.forEachIndexed { idx, (id, name, colour) ->
                     db.dao().upsertGroup(GroupEntity(id, name, colour, idx))

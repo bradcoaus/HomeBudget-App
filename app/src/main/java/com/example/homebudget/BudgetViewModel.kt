@@ -109,16 +109,10 @@ class BudgetViewModel(private val dao: BudgetDao) : ViewModel() {
         }
     }
 
-    fun updateGroupName(groupId: String, newName: String, currentColorArgb: Long) {
+    fun updateGroupName(groupId: String, newName: String) {
         viewModelScope.launch {
-            dao.upsertGroup(
-                GroupEntity(
-                    id = groupId,
-                    name = newName,
-                    colorArgb = currentColorArgb,
-                    sortOrder = 0
-                )
-            )
+            // This is much safer: it only changes the name!
+            dao.updateGroupName(groupId, newName)
         }
     }
 
