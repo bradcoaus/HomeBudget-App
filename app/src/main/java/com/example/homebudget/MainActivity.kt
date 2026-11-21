@@ -72,6 +72,8 @@ fun BudgetApp(factory: BudgetViewModelFactory) {
 
     val expandedIds = remember { mutableStateListOf<String>() }
 
+    var showCalculator by remember { mutableStateOf(false) }
+
     // Safely seed the database on first launch
     val context = LocalContext.current
     LaunchedEffect(Unit) {
@@ -81,11 +83,13 @@ fun BudgetApp(factory: BudgetViewModelFactory) {
     }
 
     // Intercept physical back button
-    BackHandler(enabled = openGroup != null || showSummary) {
+    BackHandler(enabled = openGroup != null || showSummary || showCalculator) {
         if (openGroup != null) {
             openGroup = null
         } else if (showSummary) {
             showSummary = false
+        } else if (showCalculator) {
+            showCalculator = false
         }
     }
 
@@ -96,6 +100,11 @@ fun BudgetApp(factory: BudgetViewModelFactory) {
             displayFreq = selectedFrequency,
             onBack = { showSummary = false }
         )
+        return
+    }
+
+    if (showCalculator) {
+        CalculatorScreen(onBack = { showCalculator = false })
         return
     }
 
@@ -136,6 +145,9 @@ fun BudgetApp(factory: BudgetViewModelFactory) {
                 actions = {
                     TextButton(onClick = { showSummary = true }) {
                         Text("Summary", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    }
+                    TextButton(onClick = { showCalculator = true }) {
+                        Text("Calculator", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(onClick = { showClearDialog = true }) {
                         Icon(
